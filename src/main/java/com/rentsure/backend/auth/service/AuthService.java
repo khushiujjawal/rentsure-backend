@@ -1,6 +1,8 @@
 package com.rentsure.backend.auth.service;
 
 import com.rentsure.backend.auth.dto.*;
+import com.rentsure.backend.auth.entity.BlacklistedToken;
+import com.rentsure.backend.auth.repository.BlacklistedTokenRepository;
 import com.rentsure.backend.security.JwtUtil;
 import com.rentsure.backend.user.entity.User;
 import com.rentsure.backend.user.repository.UserRepository;
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final BlacklistedTokenRepository blacklistRepo;
     private final PasswordEncoder encoder;
     private final JwtUtil jwtUtil;
 
@@ -45,4 +48,18 @@ public class AuthService {
 
         return new AuthResponse(token, user.getRole().name());
     }
+
+    public void logout(String token) {
+
+        if (blacklistRepo.existsByToken(token)) {
+            return;
+        }
+
+        BlacklistedToken bt = new BlacklistedToken();
+        bt.setToken(token);
+
+        blacklistRepo.save(bt);
+
+    }
+
 }
